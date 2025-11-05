@@ -1,1 +1,53 @@
-<paste the content above>
+# Node dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+
+# Build output
+dist/
+build/
+coverage/
+.cache/
+.tmp/
+
+# TypeScript artifacts
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Prisma local DB
+prisma/dev.db
+prisma/test.db
+prisma/*.sqlite
+prisma/migrations/**/steps.json
+prisma/migrations/**/migration.sql
+!prisma/schema.prisma
+
+# Logs
+logs/
+*.log
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Tests / Coverage output
+coverage/
+.nyc_output/
+jest-cache/
+jest-html-reporters-*
+test-report.xml
+EOF

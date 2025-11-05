@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+//
+// 👤 USERS
+//
+model User {
+  id          String         @id @default(cuid())
+  email       String         @unique
+  username    String
+  password    String
+  avatarUrl   String?
+  status      String?        // online / offline / away
+  messages    Message[]
+  members     ServerMember[]
+  servers     Server[]       @relation("ServerOwner")
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+//
+// 🏠 SERVERS
+//
+model Server {
+  id          String          @id @default(cuid())
+  name        String
+  iconUrl     String?
+  description String?
+  ownerId     String
+  owner       User            @relation("ServerOwner", fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  members     ServerMember[]
+  channels    Channel[]
+  isPublic    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+//
+// 💬 CHANNELS
+//
+model Channel {
+  id          String       @id @default(cuid())
+  name        String
+  type        ChannelType  @default(TEXT)
+  topic       String?
+  serverId    String
+  server      Server       @relation(fields: [serverId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  messages    Message[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([serverId])
+}
+
+enum ChannelType {
+  TEXT
+  VOICE
+  ANNOUNCEMENT
+}
+
+//
+// ✉️ MESSAGES
+//
+model Message {
+  id          String     @id @default(cuid())
+  content     String
+  userId      String
+  channelId   String
+  socketId    String?    // Optional transient identifier for live socket mapping
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  channel     Channel    @relation(fields: [channelId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt   DateTime   @default(now())
+
+  // 🔹 Performance indexes
+  @@index([channelId])
+  @@index([userId])
+  @@index([channelId, createdAt]) // 🚀 Speeds up pagination by channel
+}
+
+//
+// 👥 SERVER MEMBERS
+//
+model ServerMember {
+  id          String     @id @default(cuid())
+  userId      String
+  serverId    String
+  role        MemberRole @default(MEMBER)
+  joinedAt    DateTime   @default(now())
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  server      Server     @relation(fields: [serverId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, serverId])
+  @@index([serverId])
+}
+
+enum MemberRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
